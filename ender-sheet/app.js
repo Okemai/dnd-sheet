@@ -39,6 +39,7 @@ function normalize(o){
     o.hpMax = num(o.hpMax) + 6; o.hp = Math.min(num(o.hp) + 6, o.hpMax);
     addLv4(o);
   }
+  if ((o.v||1) < 3 && !num(o.coins.gp)) o.coins.gp = 772; /* золото на 27.12.2026 */
   o.v = b.v;
   return o;
 }
