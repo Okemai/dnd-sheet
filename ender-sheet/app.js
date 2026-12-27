@@ -119,7 +119,7 @@ function rollTerms(terms, crit){
 function diceRu(s){ return String(s).replace(/d/g,"к"); }
 
 /* ---------------- shell ---------------- */
-var TABS = [["fight","Бой"],["sheet","Лист"],["magic","Чары"],["bag","Дела"],["faction","Фракция"],["soul","Душа"]];
+var TABS = [["fight","Бой"],["sheet","Лист"],["magic","Чары"],["bag","Дела"],["faction","Фракция"],["soul","Душа"],["owl","Флафи"]];
 var view = "fight"; try { view = localStorage.getItem(VKEY) || "fight"; } catch(e){}
 if (!TABS.some(function(t){ return t[0]===view; })) view = "fight";
 var EDIT = false;
@@ -248,7 +248,7 @@ function renderTop(){
 function render(){
   if (S.hp > hpMax()) S.hp = hpMax();
   renderTop();
-  var h = ({fight:vFight, sheet:vSheet, magic:vMagic, bag:vBag, faction:vFaction, soul:vSoul})[view]();
+  var h = ({fight:vFight, sheet:vSheet, magic:vMagic, bag:vBag, faction:vFaction, soul:vSoul, owl:vOwl})[view]();
   var v = $("#view"); v.innerHTML = h; v.setAttribute("data-view", view);
   autosize();
 }
@@ -298,7 +298,7 @@ function vFight(){
     '<div class="resrow"><div><b>Вдохновение</b><small>от Мастера</small></div><button type="button" class="insp'+(S.insp?' on':'')+'" data-act="insp" aria-pressed="'+S.insp+'">★</button></div>'+
     (S.conc ? '<div class="hexon">Концентрация: <b>'+esc(S.conc)+'</b>. <button type="button" class="lnk" data-act="conc-drop">прервать</button></div>' : ''));
 
-  var owl = card("owl-c", "Сова-фамильяр", owlBody());
+  var owl = card("owl-c", esc(S.owl.name||"Сова")+" · фамильяр", owlBody(), '<button type="button" class="lnk" data-tab="owl">страница →</button>');
 
   var saves = card("saves-q", "Спасброски", '<div class="sgrid">'+G.AB.map(function(a){
     return '<button type="button" class="sv'+(S.saveProf[a[0]]?' prof':'')+'" data-act="save" data-k="'+a[0]+'"><small>'+a[1]+'</small><b>'+C("save:"+a[0])+'</b></button>';
@@ -330,7 +330,7 @@ function owlBody(){
   var O = G.OWL, out = !!S.owl.out, hp = Math.max(0, num(S.owl.hp));
   return '<div class="crowtop"><span class="crow-ic">'+sigil("owl")+'</span><div class="crowhp'+(out&&!hp?' down':'')+'"><b>'+(out?hp:'—')+'</b><span>/ '+O.hp+'</span></div>'+
     '<div class="crowbtn">'+(out ? '<button type="button" class="btn small" data-act="owl-hit">− 1</button><button type="button" class="btn small" data-act="owl-away">На кожу</button>' : '<button type="button" class="btn small gold" data-act="owl-call">Позвать</button>')+'</div></div>'+
-    '<p class="hint">'+(out ? 'КД '+O.ac+' · '+esc(O.speed)+' · '+esc(O.senses)+'. '+esc(O.skills)+'.' : 'Сова лежит у Эндера на плече татуировкой. «Позвать» — действием в 30 фт, если она уже призвана ритуалом. Если хиты упали до 0 — нужен новый ритуал «Поиск фамильяра».')+'</p>'+
+    '<p class="hint">'+(out ? 'КД '+O.ac+' · '+esc(O.speed)+' · '+esc(O.senses)+'. '+esc(O.skills)+'.' : esc(S.owl.name||'Сова')+' лежит у Эндера на плече татуировкой. «Позвать» — действием в 30 фт, если она уже призвана ритуалом. Если хиты упали до 0 — нужен новый ритуал «Поиск фамильяра».')+'</p>'+
     (out ? '<details class="sp-d"><summary>что умеет</summary><p>'+esc(O.abil)+'<br>'+O.traits.map(esc).join('<br>')+'<br>Телепатия до 100 фт. Действием — смотреть её глазами и слышать её ушами (сам при этом слеп и глух). Не атакует, но может помогать (действие «Помощь»). Передаёт заклинания с дистанцией «касание» — реакцией, в 100 фт от тебя.</p></details>' : '');
 }
 function stat(l, v, n, cls){ return '<div class="st'+(cls?' '+cls:'')+'"><small>'+l+'</small><b>'+v+'</b>'+(n?'<em>'+esc(n)+'</em>':'')+'</div>'; }
@@ -693,6 +693,32 @@ function vSoul(){
   return '<div class="soul-top">'+appear+'</div><div class="grid g-two"><div class="col">'+look+
     ta("traits","Черты характера","Ещё не придумано")+ta("ideals","Идеалы","Ещё не придумано")+ta("bonds","Привязанности","Ещё не придумано")+ta("flaws","Слабости","Ещё не придумано")+
     '</div><div class="col">'+ta("allies","Союзники и организации","",4)+ta("backstory","Предыстория","Детство, как открылся дар, кто знает секрет…",6)+ta("goals","Цели и задачи","",3)+ta("notes","Заметки с сессий","Имена, долги, обиды, кому что обещано…",8)+'</div></div>';
+}
+
+/* ---------------- Флафи ---------------- */
+function vOwl(){
+  var O = G.OWL, nm = S.owl.name||"Сова";
+  var ab = [["Сил",3],["Лов",13],["Тел",8],["Инт",2],["Мдр",12],["Хар",7]].map(function(a){ var m=Math.floor((a[1]-10)/2); return '<div class="owl-ab"><small>'+a[0]+'</small><b>'+sg(m)+'</b><i>'+a[1]+'</i></div>'; }).join("");
+  var hero = '<section class="card owl-hero"><img class="owl-img" src="img/owl.webp" alt="'+esc(nm)+', сова в очках"><div class="owl-who">'+
+    '<h1 class="owl-nm">'+(EDIT?inp("owl.name",{cls:"bare",label:"Имя совы"}):esc(nm))+'</h1>'+
+    '<p class="owl-sub">Фамильяр Эндера · крошечный дух в облике совы · '+(EDIT?inp("owl.kind",{sel:[["Фея","фея"],["Небожитель","небожитель"],["Исчадие","исчадие"]]}):esc((S.owl.kind||"Фея").toLowerCase()))+'</p>'+
+    owlBody()+'</div></section>';
+  var stats = card("owl-st", "Статблок", '<div class="owl-top">'+stat("КД", O.ac)+stat("Хиты", O.hp)+stat("Скорость", "5", "полёт 60 фт")+stat("Пас. внимат.", 13)+'</div>'+
+    '<div class="owl-abs">'+ab+'</div>'+
+    '<p class="hint"><b>Навыки:</b> '+esc(O.skills)+'.<br><b>Чувства:</b> '+esc(O.senses)+'.</p>'+
+    O.traits.map(function(t){ var k=t.split(":"); return '<p class="owl-tr"><b>'+esc(k[0])+'.</b> '+esc((function(x){ x=x.trim(); return x.charAt(0).toUpperCase()+x.slice(1); })(k.slice(1).join(":")))+'</p>'; }).join("")+
+    '<p class="owl-tr"><b>Когти.</b> В статблоке есть (+3, 1 рубящего), но фамильяр не атакует.</p>');
+  var rules = card("owl-ru", "Что умеет фамильяр", '<ul class="owl-ul">'+[
+    ["Телепатия","Пока Флафи в 100 фт, вы говорите мысленно."],
+    ["Глаза и уши","Действием смотришь её глазами и слышишь её ушами до начала следующего хода. Сам в это время слеп и глух к своему окружению. Тёмное зрение на 120 фт — твоё."],
+    ["Помощь","Своим действием даёт преимущество на атаку по врагу рядом. С Пролётом улетает без провоцированной атаки."],
+    ["Касание","Заклинание с дистанцией «касание» Эндер накладывает как обычно, а доставляет его Флафи своей реакцией. Она должна быть в 100 фт."],
+    ["Инициатива","Ходит отдельно, по своей инициативе, и слушается команд. Сама не атакует."],
+    ["Карман","Действием отпускаешь её в карманное измерение и действием же зовёшь обратно в 30 фт."],
+    ["0 хитов","Исчезает без тела. Новый ритуал «Поиск фамильяра» — час и 10 зм."]
+  ].map(function(r){ return '<li><b>'+r[0]+'.</b> '+r[1]+'</li>'; }).join("")+'</ul>');
+  var lore = card("ta", "Характер и привычки", inp("owl.notes",{area:1,rows:5,cls:"paper",ph:"Что любит, кого не терпит, как ворчит…"}));
+  return '<div class="owl-page">'+hero+'<div class="grid g-two"><div class="col">'+stats+lore+'</div><div class="col">'+rules+'</div></div></div>';
 }
 
 /* ---------------- autosize ---------------- */
