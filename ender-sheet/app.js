@@ -21,7 +21,7 @@ var S;
 function load(){
   var raw = null; try { raw = localStorage.getItem(KEY); } catch(e){}
   if (raw){ try { S = normalize(JSON.parse(raw)); return; } catch(e){} }
-  S = clone(G.SEED);
+  S = clone(G.SEED); addLv4(S);
 }
 function normalize(o){
   var b = clone(G.SEED);
@@ -32,8 +32,21 @@ function normalize(o){
   if (!Array.isArray(o.favors)) o.favors = [];
   if (!Array.isArray(o.fac.items)) o.fac.items = [];
   if (!Array.isArray(o.res)) o.res = [];
+  if ((o.v||1) < 2 && num(o.wiz) <= 3){ /* переход на 4-й уровень: +600 мастерского опыта */
+    o.level = 4; o.wiz = 4; o.xp = Math.max(num(o.xp), 2700);
+    if (!/Телекинетик/.test(o.feat||"")) o.feat = (o.feat ? o.feat+", " : "")+"Телекинетик";
+    o.abil.int = Math.max(num(o.abil.int), 18);
+    o.hpMax = num(o.hpMax) + 6; o.hp = Math.min(num(o.hp) + 6, o.hpMax);
+    addLv4(o);
+  }
   o.v = b.v;
   return o;
+}
+function addLv4(o){
+  var have = (o.spells||[]).map(function(x){ return x.name; });
+  G.LV4.spells.forEach(function(x){ if (have.indexOf(x.name) < 0) o.spells.push(clone(x)); });
+  if (!Array.isArray(o.feats)) o.feats = [];
+  if (!o.feats.some(function(f){ return f.name===G.LV4.feat.name; })) o.feats.push(clone(G.LV4.feat));
 }
 var saveT = null;
 function save(){
@@ -76,7 +89,7 @@ function prepCount(){ return S.spells.filter(function(s){ return isBook(s) && s.
 function bookCount(){ return S.spells.filter(isBook).length; }
 function bookMax(){ return 6 + 2*(wizL()-1); }
 function cantripMax(){ return G.CANTRIPS[wizL()] || 0; }
-function cantripCount(){ return S.spells.filter(function(s){ return !s.lvl && !s.feat; }).length; }
+function cantripCount(){ return S.spells.filter(function(s){ return !s.lvl && !s.feat && !s.bonus; }).length; }
 function cantripMul(){ var l=lvl(); return l>=17?4:l>=11?3:l>=5?2:1; }
 function arecMax(){ return Math.ceil(wizL()/2); }
 function freeLeft(s){ return s && s.feat && !s.freeUsed ? 1 : 0; }
