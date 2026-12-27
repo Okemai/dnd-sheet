@@ -1,0 +1,17 @@
+{
+  "name": "Маркус Фрай — D&D 5e",
+  "short_name": "Маркус",
+  "description": "Лист персонажа D&D 5e (2014): следопыт 7 / плут 3 и его грифон Пятак. Работает без интернета.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#171513",
+  "theme_color": "#171513",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
